@@ -7,7 +7,6 @@ public class DBrecorder {
 	public static void fromSourceToDB(String fileName, String sourceType){
 		ArrayList<String> keys = new ArrayList<>();
 		ArrayList<String> values = new ArrayList<>();
-		int cont;
 
 		/* reading phase */
 		
@@ -21,7 +20,6 @@ public class DBrecorder {
 			}
 			
 			try {
-				cont = 0;
 				BufferedReader br = new BufferedReader(fin);
                 fieldFiller(keys,values, br);
 			}
@@ -48,7 +46,6 @@ public class DBrecorder {
 			}
 
 			try {
-				cont = 0;
 				BufferedReader br = new BufferedReader(new InputStreamReader(s.getInputStream()));
                 fieldFiller(keys,values, br);
 				s.close();
@@ -88,7 +85,7 @@ public class DBrecorder {
 			/* add the couples to the DB */
 			con = DriverManager.getConnection(urlDB, user, pwd);
 			
-			for (int i=0; i< cont; i++) {
+			for (int i=0; i< keys.size(); i++) {
 				/* SQL command */
 				stringSql = "INSERT INTO tab1 VALUES (\""+ keys.get(i) +"\", \""+ values.get(i) +"\");";
 				System.out.println(stringSql);
@@ -105,13 +102,15 @@ public class DBrecorder {
 
 	}
 
-    private static void fieldFiller(ArrayList<String> keys, ArrayList<String> values, BufferedReader br) throws IOException {
+    private static void fieldFiller(
+            ArrayList<String> keys,
+            ArrayList<String> values,
+            BufferedReader br)
+            throws IOException {
         String line;
-        int cont = 0;
         while((line = br.readLine()) != null){
-            keys.set(cont, line.substring(0, line.indexOf(' ')));
-            values.set(cont, line.substring(line.indexOf(' ') + 1));
-            cont++;
+            keys.add(line.substring(0, line.indexOf(' ')));
+            values.add(line.substring(line.indexOf(' ') + 1));
         }
     }
 

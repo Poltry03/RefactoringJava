@@ -3,19 +3,18 @@ import java.net.*;
 import java.sql.*;
 
 public class DBrecorder {
-	public static void fromSourceToDB(String source, String type){
-		String keys[] = new String[100];
-		String values[] = new String[100];
+	public static void fromSourceToDB(String fileName, String fileType){
+		String[] keys = new String[100];
+		String[] values = new String[100];
 		int cont;
 		
 		/* reading phase */
 		
-		if (type.equals("file")) {
-			FileReader fin = null;
-			try { fin = new FileReader(source);}
+		if (fileType.equals("file")) {
+			FileReader fin;
+			try { fin = new FileReader(fileName);}
 			catch (IOException e) {
-				System.err.println("Error opening "+source);
-				System.err.println(e);
+                manageError("Error opening "+fileName, e);
 				return;
 			}
 			
@@ -30,22 +29,20 @@ public class DBrecorder {
 				}
 			}
 			catch (IOException e){
-				System.err.println("Error reading "+source);
-				System.err.println(e);
+				manageError("Error reading "+fileName, e);
 				return;
 			}
 			
 			
 			
 		}
-		else if (type.equals("net")) {
-			Socket s = null;
+		else if (fileType.equals("net")) {
+			Socket s;
 			try {
-				s = new Socket(source.substring(0, source.indexOf(':')), Integer.parseInt(source.substring(source.indexOf(':')+1)));
+				s = new Socket(fileName.substring(0, fileName.indexOf(':')), Integer.parseInt(fileName.substring(fileName.indexOf(':')+1)));
 			} 
 			catch (Exception e) {
-				System.err.println("Error in socket "+source);
-				e.printStackTrace();
+                manageError("Error in socket "+fileName, e);
 				return;
 			}
 
@@ -62,14 +59,13 @@ public class DBrecorder {
 				s.close();
 			}
 			catch (Exception e){
-				System.err.println("Error in socket "+source);
-				e.printStackTrace();	
+                manageError("Error in socket "+fileName, e);
 				return;
 			}
 			
 		}
 		else {
-			System.err.println("Unknown source");
+			System.err.println("Unknown fileName");
 			return;
 		}
 		
@@ -78,7 +74,7 @@ public class DBrecorder {
 		String user="mas";
 		String pwd="mas";
 		Statement stmt;
-		ResultSet rs;
+		//ResultSet rs;
 		String stringSql;
 		int res;
 		
@@ -109,10 +105,14 @@ public class DBrecorder {
 			con.close();
 					
 		} catch (Exception e) {
-			System.out.println("Error");
-			e.printStackTrace();
+            manageError("Error", e);
 		}		
 
 	}
+
+    private static void manageError(String myError, Exception e){
+        System.err.println(myError);
+        System.err.println(e);
+    }
 
 }
